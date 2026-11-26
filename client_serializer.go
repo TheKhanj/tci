@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"net/http/cookiejar"
 	"net/url"
 )
 
@@ -82,17 +81,11 @@ func (s *ClientSerializer) Unmarshal(data []byte, c *Client) error {
 		return err
 	}
 
-	if c.httpClient == nil {
-		return errors.New("client has no HTTP client")
+	newClient, err := NewClient()
+	if err != nil {
+		return err
 	}
-
-	if c.httpClient.Jar == nil {
-		jar, err := cookiejar.New(nil)
-		if err != nil {
-			return err
-		}
-		c.httpClient.Jar = jar
-	}
+	*c = *newClient
 
 	c.httpClient.Jar.SetCookies(s.baseURL, state.Cookies)
 
