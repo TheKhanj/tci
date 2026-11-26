@@ -34,7 +34,8 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 		}
 
 		client.httpClient = &http.Client{
-			Jar: jar,
+			Transport: http.DefaultTransport,
+			Jar:       jar,
 		}
 	}
 
