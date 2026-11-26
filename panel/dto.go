@@ -49,7 +49,7 @@ func (p Panel) Values(fields []string) []string {
 	}
 
 	values := map[string]tci.Cell{
-		"number":         tci.NewCell(p.Account.Username),
+		"number":         tci.NewCell(p.Account.Phone),
 		"status":         tci.NewCell(status),
 		"ip":             tci.NewCell(p.Account.Connection.IP),
 		"days":           tci.NewCell(days),
