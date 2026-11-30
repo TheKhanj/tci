@@ -1,10 +1,11 @@
 package wm
 
-import "os"
+import (
+	"os/exec"
+)
 
 func Detect() Wm {
-	if os.Getenv("XDG_SESSION_TYPE") == "x11" &&
-		os.Getenv("XDG_CURRENT_DESKTOP") == "i3" {
+	if err := exec.Command("pgrep", "-x", "i3").Run(); err == nil {
 		return I3{}
 	}
 
