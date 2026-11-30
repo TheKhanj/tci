@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/thekhanj/tci/internal/cli"
+	"github.com/thekhanj/tci/internal/command"
 )
 
 func main() {
-	cmd := cli.NewCommand()
+	cmd := command.NewCommand()
 	if err := cmd.Run(context.Background(), os.Args); err != nil {
 		fmt.Printf("err: %v\n", err)
 	}

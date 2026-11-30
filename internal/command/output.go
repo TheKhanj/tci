@@ -1,4 +1,4 @@
-package cli
+package command
 
 import (
 	"github.com/thekhanj/tci/internal/output"
