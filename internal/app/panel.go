@@ -8,7 +8,7 @@ import (
 	"sync"
 
 	"github.com/thekhanj/tci/internal/config"
-	"github.com/thekhanj/tci/panel"
+	"github.com/thekhanj/tci/internal/panel"
 )
 
 func GetAccountPanel(
