@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/thekhanj/tci"
+	"github.com/thekhanj/tci/internal/output"
 )
 
 var testPanelStr = `
@@ -57,9 +57,9 @@ func TestPanelOutput(t *testing.T) {
 	}
 
 	t.Run("default", func(t *testing.T) {
-		if err := tci.TableWriteTsv(
+		if err := output.TableWriteTsv(
 			os.Stdout,
-			p.Columns().Headers(tci.ColumnsDefault),
+			p.Columns().Headers(output.ColumnsDefault),
 			[]Panel{p},
 		); err != nil {
 			t.Fatal(err)
@@ -67,9 +67,9 @@ func TestPanelOutput(t *testing.T) {
 	})
 
 	t.Run("wide", func(t *testing.T) {
-		if err := tci.TableWriteTsv(
+		if err := output.TableWriteTsv(
 			os.Stdout,
-			p.Columns().Headers(tci.ColumnsWide),
+			p.Columns().Headers(output.ColumnsWide),
 			[]Panel{p},
 		); err != nil {
 			t.Fatal(err)
@@ -77,7 +77,7 @@ func TestPanelOutput(t *testing.T) {
 	})
 
 	t.Run("json", func(t *testing.T) {
-		if err := tci.TableWriteJson(os.Stdout, []Panel{p}); err != nil {
+		if err := output.TableWriteJson(os.Stdout, []Panel{p}); err != nil {
 			t.Fatal(err)
 		}
 	})
