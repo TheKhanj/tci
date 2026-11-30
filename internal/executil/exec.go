@@ -1,4 +1,4 @@
-package exectuil
+package executil
 
 import "os"
 

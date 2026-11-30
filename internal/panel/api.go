@@ -12,7 +12,7 @@ import (
 	"os/exec"
 
 	"github.com/thekhanj/tci"
-	exectuil "github.com/thekhanj/tci/internal/executil"
+	"github.com/thekhanj/tci/internal/executil"
 	"github.com/thekhanj/tci/internal/urlutil"
 )
 
@@ -48,7 +48,7 @@ func NewApi(opts ...ApiOption) (*Api, error) {
 		}
 	}
 
-	binary, cleanup, err := exectuil.TempExecutable(html2json)
+	binary, cleanup, err := executil.TempExecutable(html2json)
 	if err != nil {
 		return nil, err
 	}
