@@ -18,8 +18,8 @@ func (c Cli) Cmd() cli.Command {
 		EnableShellCompletion: true,
 		Commands: []*cli.Command{
 			c.StatusCmd(),
-			ConfigCmd,
-			VersionCmd,
+			tcicli.ConfigCmd,
+			tcicli.VersionCmd,
 		},
 	}
 }
