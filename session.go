@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/thekhanj/tci/internal/captcha"
+	"github.com/thekhanj/tci/internal/urlutil"
 )
 
 const DefaultBaseURL = "https://internet.tci.ir"
@@ -26,7 +27,7 @@ func SessionWithCaptchaProvider(
 }
 
 func SessionWithBaseURL(baseURL string) SessionOption {
-	return WithBaseURL(baseURL, func(s *Session, u *url.URL) {
+	return urlutil.WithBaseURL(baseURL, func(s *Session, u *url.URL) {
 		s.baseURL = u
 	})
 }

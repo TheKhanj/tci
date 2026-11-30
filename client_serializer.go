@@ -7,6 +7,7 @@ import (
 	"net/url"
 
 	"github.com/thekhanj/tci/internal/store"
+	"github.com/thekhanj/tci/internal/urlutil"
 )
 
 const (
@@ -17,7 +18,7 @@ const (
 type ClientSerializerOption func(*ClientSerializer) error
 
 func ClientSerializerWithBaseURL(baseURL string) ClientSerializerOption {
-	return WithBaseURL(baseURL, func(s *ClientSerializer, u *url.URL) {
+	return urlutil.WithBaseURL(baseURL, func(s *ClientSerializer, u *url.URL) {
 		s.baseURL = u
 	})
 }

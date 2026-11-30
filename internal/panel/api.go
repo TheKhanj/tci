@@ -13,6 +13,7 @@ import (
 
 	"github.com/thekhanj/tci"
 	exectuil "github.com/thekhanj/tci/internal/executil"
+	"github.com/thekhanj/tci/internal/urlutil"
 )
 
 //go:embed html2json
@@ -27,7 +28,7 @@ type Api struct {
 type ApiOption func(*Api) error
 
 func ApiWithBaseURL(baseURL string) ApiOption {
-	return tci.WithBaseURL(baseURL, func(a *Api, u *url.URL) {
+	return urlutil.WithBaseURL(baseURL, func(a *Api, u *url.URL) {
 		a.baseURL = u
 	})
 }
