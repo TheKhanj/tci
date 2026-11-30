@@ -5,15 +5,16 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/thekhanj/tci"
 	"github.com/thekhanj/tci/internal/app"
 	"github.com/thekhanj/tci/internal/config"
+	"github.com/thekhanj/tci/internal/output"
+	"github.com/urfave/cli/v3"
 )
 
-func Status(
+func status(
 	ctx context.Context,
 	configPath string,
-	output OutputOptions,
+	outputOpts OutputOptions,
 ) error {
 	cfg, err := config.ReadConfig(configPath)
 	if err != nil {
@@ -25,20 +26,39 @@ func Status(
 		return err
 	}
 
-	switch tci.OutputFormat(output.Format) {
-	case tci.OutputJson:
-		return tci.TableWriteJson(os.Stdout, panels)
+	switch output.OutputFormat(outputOpts.Format) {
+	case output.OutputJson:
+		return output.TableWriteJson(os.Stdout, panels)
 
-	case tci.OutputTsv:
-		var columns tci.Columns
+	case output.OutputTsv:
+		var columns output.Columns
 		if len(panels) > 0 {
 			columns = panels[0].Columns()
 		}
 
-		headers := output.Headers(columns.Headers)
-		return tci.TableWriteTsv(os.Stdout, headers, panels)
+		headers := outputOpts.Headers(columns.Headers)
+		return output.TableWriteTsv(os.Stdout, headers, panels)
 
 	default:
-		return fmt.Errorf("unsupported output format: %q", output.Format)
+		return fmt.Errorf("unsupported output format: %q", outputOpts.Format)
+	}
+}
+
+func StatusCommand() *cli.Command {
+	var (
+		configPath string
+		output     OutputOptions
+	)
+
+	return &cli.Command{
+		Name:  "status",
+		Usage: "Display panel status",
+		Flags: append(
+			OutputFlags(&output),
+			ConfigFlag(&configPath),
+		),
+		Action: func(ctx context.Context, cmd *cli.Command) error {
+			return status(ctx, configPath, output)
+		},
 	}
 }

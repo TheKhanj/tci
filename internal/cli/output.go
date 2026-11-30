@@ -1,7 +1,7 @@
 package cli
 
 import (
-	"github.com/thekhanj/tci"
+	"github.com/thekhanj/tci/internal/output"
 	"github.com/urfave/cli/v3"
 )
 
@@ -11,15 +11,15 @@ type OutputOptions struct {
 	Format          string
 }
 
-func (o OutputOptions) Headers(headersFn tci.HeadersFn) []string {
+func (o OutputOptions) Headers(headersFn output.HeadersFn) []string {
 	if len(o.SelectedColumns) != 0 {
 		return o.SelectedColumns
 	}
 	if o.Wide {
-		return headersFn(tci.ColumnsWide)
+		return headersFn(output.ColumnsWide)
 	}
 
-	return headersFn(tci.ColumnsDefault)
+	return headersFn(output.ColumnsDefault)
 }
 
 func OutputFlags(opts *OutputOptions) []cli.Flag {

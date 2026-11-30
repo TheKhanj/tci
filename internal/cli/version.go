@@ -9,7 +9,7 @@ import (
 
 var VERSION = "dev"
 
-var VersionCmd *cli.Command = &cli.Command{
+var VersionCommand *cli.Command = &cli.Command{
 	Name: "version",
 	Action: func(ctx context.Context, cmd *cli.Command) error {
 		fmt.Println(VERSION)

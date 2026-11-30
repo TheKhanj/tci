@@ -21,7 +21,7 @@ func ConfigFlag(path *string) cli.Flag {
 	}
 }
 
-var ConfigCmd *cli.Command = &cli.Command{
+var ConfigCommand *cli.Command = &cli.Command{
 	Name: "config",
 	Commands: []*cli.Command{
 		{
