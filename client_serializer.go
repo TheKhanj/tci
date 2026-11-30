@@ -5,6 +5,8 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+
+	"github.com/thekhanj/tci/internal/store"
 )
 
 const (
@@ -92,4 +94,4 @@ func (s *ClientSerializer) Unmarshal(data []byte, c *Client) error {
 	return nil
 }
 
-var _ Serializer[Client] = (*ClientSerializer)(nil)
+var _ store.Serializer[Client] = (*ClientSerializer)(nil)

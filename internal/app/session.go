@@ -8,6 +8,7 @@ import (
 
 	"github.com/thekhanj/tci"
 	"github.com/thekhanj/tci/internal/config"
+	"github.com/thekhanj/tci/internal/store"
 )
 
 func NewAccountSession(
@@ -20,7 +21,7 @@ func NewAccountSession(
 		return nil, fmt.Errorf("create client serializer: %w", err)
 	}
 
-	store, err := tci.NewStore[tci.Client](
+	store, err := store.NewStore[tci.Client](
 		username+".json",
 		serializer,
 	)
