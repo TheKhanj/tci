@@ -46,6 +46,7 @@ const (
 	OutputTsv   OutputFormat = "tsv"
 	OutputCsv   OutputFormat = "csv"
 	OutputJson  OutputFormat = "json"
+	OutputJsonL OutputFormat = "jsonl"
 )
 
 func (f OutputFormat) IsTabular() bool {
@@ -72,6 +73,9 @@ func TableWrite[T Tabular](
 	case format == OutputJson:
 		return TableWriteJson(w, rows)
 
+	case format == OutputJsonL:
+		return TableWriteJsonL(w, rows)
+
 	case format.IsTabular():
 		var columns Columns
 		if len(rows) > 0 {
@@ -90,6 +94,20 @@ func TableWriteJson[T Tabular](
 	w io.Writer, arr []T,
 ) error {
 	return json.NewEncoder(w).Encode(arr)
+}
+
+func TableWriteJsonL[T Tabular](
+	w io.Writer, arr []T,
+) error {
+	enc := json.NewEncoder(w)
+
+	for _, item := range arr {
+		if err := enc.Encode(item); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func TableWriteTabular[T Tabular](
