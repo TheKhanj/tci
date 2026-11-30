@@ -1,6 +1,7 @@
 package output
 
 import (
+	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -41,13 +42,48 @@ func NewColumn(name string, set ColumnSet) Column {
 type OutputFormat string
 
 const (
-	OutputTsv  OutputFormat = "tsv"
-	OutputJson OutputFormat = "json"
+	OutputTable OutputFormat = "table"
+	OutputTsv   OutputFormat = "tsv"
+	OutputCsv   OutputFormat = "csv"
+	OutputJson  OutputFormat = "json"
 )
+
+func (f OutputFormat) IsTabular() bool {
+	switch f {
+	case OutputTable, OutputTsv, OutputCsv:
+		return true
+	}
+
+	return false
+}
 
 type Tabular interface {
 	Columns() Columns
 	Values(names []string) []string
+}
+
+func TableWrite[T Tabular](
+	w io.Writer,
+	format OutputFormat,
+	headers func(headersFn HeadersFn) []string,
+	rows []T,
+) error {
+	switch {
+	case format == OutputJson:
+		return TableWriteJson(w, rows)
+
+	case format.IsTabular():
+		var columns Columns
+		if len(rows) > 0 {
+			columns = rows[0].Columns()
+		}
+
+		h := headers(columns.Headers)
+		return TableWriteTabular(w, format, h, rows)
+
+	default:
+		return fmt.Errorf("unsupported output format: %q", format)
+	}
 }
 
 func TableWriteJson[T Tabular](
@@ -56,8 +92,28 @@ func TableWriteJson[T Tabular](
 	return json.NewEncoder(w).Encode(arr)
 }
 
-func TableWriteTsv[T Tabular](
-	w io.Writer, names []string, arr []T,
+func TableWriteTabular[T Tabular](
+	w io.Writer,
+	format OutputFormat,
+	names []string,
+	arr []T,
+) error {
+	switch format {
+	case OutputTable:
+		return TableWriteTable(w, names, arr)
+	case OutputCsv:
+		return TableWriteCsv(w, names, arr)
+	case OutputTsv:
+		return TableWriteTsv(w, names, arr)
+	default:
+		return fmt.Errorf("unsupported tabular output format: %q", format)
+	}
+}
+
+func TableWriteTable[T Tabular](
+	w io.Writer,
+	names []string,
+	arr []T,
 ) error {
 	if len(arr) == 0 {
 		return nil
@@ -71,6 +127,49 @@ func TableWriteTsv[T Tabular](
 	}
 
 	return tw.Flush()
+}
+
+func TableWriteCsv[T Tabular](
+	w io.Writer,
+	names []string,
+	arr []T,
+) error {
+	cw := csv.NewWriter(w)
+
+	if err := cw.Write(names); err != nil {
+		return err
+	}
+
+	for _, item := range arr {
+		if err := cw.Write(item.Values(names)); err != nil {
+			return err
+		}
+	}
+
+	cw.Flush()
+	return cw.Error()
+}
+
+func TableWriteTsv[T Tabular](
+	w io.Writer,
+	names []string,
+	arr []T,
+) error {
+	cw := csv.NewWriter(w)
+	cw.Comma = '\t'
+
+	if err := cw.Write(names); err != nil {
+		return err
+	}
+
+	for _, item := range arr {
+		if err := cw.Write(item.Values(names)); err != nil {
+			return err
+		}
+	}
+
+	cw.Flush()
+	return cw.Error()
 }
 
 type Cell struct {

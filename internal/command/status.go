@@ -2,7 +2,6 @@ package command
 
 import (
 	"context"
-	"fmt"
 	"os"
 
 	"github.com/thekhanj/tci/internal/app"
@@ -26,22 +25,12 @@ func status(
 		return err
 	}
 
-	switch output.OutputFormat(outputOpts.Format) {
-	case output.OutputJson:
-		return output.TableWriteJson(os.Stdout, panels)
-
-	case output.OutputTsv:
-		var columns output.Columns
-		if len(panels) > 0 {
-			columns = panels[0].Columns()
-		}
-
-		headers := outputOpts.Headers(columns.Headers)
-		return output.TableWriteTsv(os.Stdout, headers, panels)
-
-	default:
-		return fmt.Errorf("unsupported output format: %q", outputOpts.Format)
-	}
+	return output.TableWrite(
+		os.Stdout,
+		output.OutputFormat(outputOpts.Format),
+		outputOpts.Headers,
+		panels,
+	)
 }
 
 func StatusCommand() *cli.Command {

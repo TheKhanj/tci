@@ -38,8 +38,8 @@ func OutputFlags(opts *OutputOptions) []cli.Flag {
 		&cli.StringFlag{
 			Name:        "output",
 			Aliases:     []string{"o"},
-			Usage:       "Output format (tsv, json)",
-			Value:       "tsv",
+			Usage:       "Output format (table, tsv, csv, json)",
+			Value:       "table",
 			Destination: &opts.Format,
 		},
 	}
