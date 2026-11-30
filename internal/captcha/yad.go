@@ -3,11 +3,12 @@ package captcha
 import (
 	"context"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/thekhanj/tci/internal/captcha/wm"
 )
 
 func YADCaptchaProvider(ctx context.Context, captcha []byte) (string, error) {
@@ -27,11 +28,9 @@ func YADCaptchaProvider(ctx context.Context, captcha []byte) (string, error) {
 
 	title := fmt.Sprintf("Captcha %s", filepath.Base(f.Name()))
 
-	floating, err := watchI3Window(title)
+	floating, err := wm.Default().WaitAndFloat(title)
 	if err != nil {
-		c := make(chan error)
-		floating = c
-		close(c)
+		floating = nil
 	}
 
 	cmd := exec.CommandContext(
@@ -46,37 +45,20 @@ func YADCaptchaProvider(ctx context.Context, captcha []byte) (string, error) {
 		"--width=400",
 	)
 
-	out, err := cmd.StdoutPipe()
+	out, err := cmd.Output()
 	if err != nil {
-		return "", err
-	}
-
-	if err := cmd.Start(); err != nil {
-		return "", err
-	}
-
-	defer cmd.Process.Kill()
-
-	select {
-	case err := <-floating:
-		if err != nil {
-			return "", err
-		}
-	case <-ctx.Done():
-		return "", ctx.Err()
-	}
-
-	data, err := io.ReadAll(out)
-	if err != nil {
-		return "", err
-	}
-
-	if err := cmd.Wait(); err != nil {
 		if ctx.Err() != nil {
 			return "", ctx.Err()
 		}
 		return "", err
 	}
 
-	return strings.TrimSpace(string(data)), nil
+	if floating != nil {
+		select {
+		case <-floating:
+		default:
+		}
+	}
+
+	return strings.TrimSpace(string(out)), nil
 }

@@ -1,4 +1,4 @@
-package captcha
+package wm
 
 import (
 	"bufio"
@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os/exec"
 )
+
+type I3Wm struct{}
 
 type i3WindowEvent struct {
 	Change    string `json:"change"`
@@ -17,9 +19,12 @@ type i3WindowEvent struct {
 	} `json:"container"`
 }
 
-func watchI3Window(title string) (<-chan error, error) {
+func (I3Wm) WaitAndFloat(title string) (<-chan error, error) {
 	cmd := exec.Command(
-		"i3-msg", "-t", "subscribe", "-m", `["window"]`,
+		"i3-msg",
+		"-t", "subscribe",
+		"-m",
+		`["window"]`,
 	)
 
 	stdout, err := cmd.StdoutPipe()
@@ -35,6 +40,7 @@ func watchI3Window(title string) (<-chan error, error) {
 
 	go func() {
 		defer cmd.Process.Kill()
+		defer close(done)
 
 		scanner := bufio.NewScanner(stdout)
 
@@ -49,7 +55,7 @@ func watchI3Window(title string) (<-chan error, error) {
 				continue
 			}
 
-			err := exec.Command(
+			done <- exec.Command(
 				"i3-msg",
 				fmt.Sprintf(
 					"[con_id=%d] floating enable",
@@ -57,7 +63,6 @@ func watchI3Window(title string) (<-chan error, error) {
 				),
 			).Run()
 
-			done <- err
 			return
 		}
 
