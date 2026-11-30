@@ -7,7 +7,7 @@ endif
 
 .PHONY: all generate clean
 
-all: tci
+all: tci check
 
 internal/config/config: internal/config/schema.json
 	cat $< > $@
@@ -22,6 +22,12 @@ tci: generate
 		-ldflags "$(LD_FLAGS)" \
 		-o $@ \
 		./cmd/tci
+
+check:
+	go test -run='^$$' ./...
+
+test:
+	go test ./...
 
 clean:
 	rm -f tci \
