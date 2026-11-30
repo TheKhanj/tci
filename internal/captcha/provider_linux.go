@@ -11,6 +11,8 @@ import (
 	"github.com/thekhanj/tci/internal/captcha/wm"
 )
 
+var DefaultCaptchaProvider = YADCaptchaProvider
+
 func YADCaptchaProvider(ctx context.Context, captcha []byte) (string, error) {
 	f, err := os.CreateTemp("", "captcha-*.png")
 	if err != nil {

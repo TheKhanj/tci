@@ -18,7 +18,7 @@ const DefaultBaseURL = "https://internet.tci.ir"
 type SessionOption func(*Session) error
 
 func SessionWithCaptchaProvider(
-	provider captcha.CaptchaProvider,
+	provider captcha.Provider,
 ) SessionOption {
 	return func(s *Session) error {
 		s.captchaProvider = provider
@@ -35,7 +35,7 @@ func SessionWithBaseURL(baseURL string) SessionOption {
 func NewSession(client *Client, opts ...SessionOption) (*Session, error) {
 	session := Session{
 		client:          client,
-		captchaProvider: captcha.DefaultCaptchaProvider(),
+		captchaProvider: captcha.DefaultCaptchaProvider,
 	}
 
 	for _, opt := range opts {
@@ -60,7 +60,7 @@ func NewSession(client *Client, opts ...SessionOption) (*Session, error) {
 type Session struct {
 	client          *Client
 	baseURL         *url.URL
-	captchaProvider captcha.CaptchaProvider
+	captchaProvider captcha.Provider
 }
 
 func (s *Session) Do(req *http.Request) (*http.Response, error) {

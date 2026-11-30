@@ -8,6 +8,8 @@ import (
 	"strings"
 )
 
+var DefaultCaptchaProvider = DarwinProvider
+
 func DarwinProvider(ctx context.Context, captcha []byte) (string, error) {
 	image, err := os.CreateTemp("", "captcha-*.png")
 	if err != nil {

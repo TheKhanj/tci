@@ -11,6 +11,8 @@ import (
 	"unicode/utf16"
 )
 
+var DefaultCaptchaProvider = WindowsProvider
+
 func WindowsProvider(ctx context.Context, captcha []byte) (string, error) {
 	image, err := os.CreateTemp("", "captcha-*.png")
 	if err != nil {

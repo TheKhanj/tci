@@ -24,7 +24,7 @@ func TestClientSerializer(t *testing.T) {
 	}
 
 	session, err := NewSession(client, SessionWithCaptchaProvider(
-		captcha.DefaultCaptchaProvider(),
+		captcha.DefaultCaptchaProvider,
 	))
 	if err != nil {
 		t.Fatal(err)
