@@ -1,4 +1,4 @@
-package tci
+package config
 
 import _ "embed"
 

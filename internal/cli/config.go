@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/thekhanj/tci"
 	"github.com/thekhanj/tci/internal/config"
 	"github.com/urfave/cli/v3"
 )
@@ -29,7 +28,7 @@ var ConfigCmd *cli.Command = &cli.Command{
 			Name: "schema",
 			Action: func(ctx context.Context, cmd *cli.Command) error {
 				var buf bytes.Buffer
-				if err := json.Indent(&buf, tci.ConfigSchema, "", "  "); err != nil {
+				if err := json.Indent(&buf, config.ConfigSchema, "", "  "); err != nil {
 					return err
 				}
 
