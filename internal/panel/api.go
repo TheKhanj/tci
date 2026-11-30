@@ -96,6 +96,14 @@ func (a *Api) Get(ctx context.Context, session *tci.Session) (Panel, error) {
 		return panel, err
 	}
 
+	return a.parsePanel(ctx, html)
+}
+
+func (a *Api) parsePanel(
+	ctx context.Context, html []byte,
+) (Panel, error) {
+	var panel Panel
+
 	cmd := exec.CommandContext(ctx, a.binary)
 	cmd.Stdin = bytes.NewReader(html)
 
