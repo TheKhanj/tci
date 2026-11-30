@@ -11,7 +11,7 @@ import (
 	"unicode/utf16"
 )
 
-func WindowsCaptchaProvider(ctx context.Context, captcha []byte) (string, error) {
+func WindowsProvider(ctx context.Context, captcha []byte) (string, error) {
 	image, err := os.CreateTemp("", "captcha-*.png")
 	if err != nil {
 		return "", err

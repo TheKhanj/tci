@@ -28,7 +28,7 @@ func YADCaptchaProvider(ctx context.Context, captcha []byte) (string, error) {
 
 	title := fmt.Sprintf("Captcha %s", filepath.Base(f.Name()))
 
-	floating, err := wm.Default().WaitAndFloat(title)
+	floating, err := wm.Detect().FloatOnOpen(title)
 	if err != nil {
 		floating = nil
 	}

@@ -6,16 +6,16 @@ import (
 	"runtime"
 )
 
-type CaptchaProvider func(ctx context.Context, captcha []byte) (string, error)
+type Provider func(ctx context.Context, captcha []byte) (string, error)
 
-func DefaultCaptchaProvider() CaptchaProvider {
+func DefaultCaptchaProvider() Provider {
 	switch runtime.GOOS {
 	case "linux":
 		return YADCaptchaProvider
 	case "windows":
-		return WindowsCaptchaProvider
+		return WindowsProvider
 	case "darwin":
-		return MacOSCaptchaProvider
+		return DarwinProvider
 	default:
 		return func(context.Context, []byte) (string, error) {
 			return "", fmt.Errorf("unsupported OS: %s", runtime.GOOS)

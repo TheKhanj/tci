@@ -7,7 +7,7 @@ import (
 	"os/exec"
 )
 
-type I3Wm struct{}
+type I3 struct{}
 
 type i3WindowEvent struct {
 	Change    string `json:"change"`
@@ -19,7 +19,7 @@ type i3WindowEvent struct {
 	} `json:"container"`
 }
 
-func (I3Wm) WaitAndFloat(title string) (<-chan error, error) {
+func (I3) FloatOnOpen(title string) (<-chan error, error) {
 	cmd := exec.Command(
 		"i3-msg",
 		"-t", "subscribe",

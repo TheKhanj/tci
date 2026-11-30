@@ -2,11 +2,11 @@ package wm
 
 import "os"
 
-func Default() Wm {
+func Detect() Wm {
 	if os.Getenv("XDG_SESSION_TYPE") == "x11" &&
 		os.Getenv("XDG_CURRENT_DESKTOP") == "i3" {
-		return I3Wm{}
+		return I3{}
 	}
 
-	return DummyWm{}
+	return NoopWm{}
 }
