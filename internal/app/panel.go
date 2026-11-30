@@ -41,11 +41,9 @@ func GetPanels(
 	}
 	sort.Strings(usernames)
 
-	panels := make([]panel.Panel, 0, len(usernames))
-
 	var wg sync.WaitGroup
 
-	panels = make([]panel.Panel, len(usernames))
+	panels := make([]panel.Panel, len(usernames))
 	errs := make([]error, len(usernames))
 
 	for i, username := range usernames {
