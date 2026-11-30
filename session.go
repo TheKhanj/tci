@@ -8,15 +8,17 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/thekhanj/tci/internal/captcha"
 )
 
 const DefaultBaseURL = "https://internet.tci.ir"
 
-var defaultCaptchaProvider = YADCaptchaProvider
-
 type SessionOption func(*Session) error
 
-func SessionWithCaptchaProvider(provider CaptchaProvider) SessionOption {
+func SessionWithCaptchaProvider(
+	provider captcha.CaptchaProvider,
+) SessionOption {
 	return func(s *Session) error {
 		s.captchaProvider = provider
 		return nil
@@ -32,7 +34,7 @@ func SessionWithBaseURL(baseURL string) SessionOption {
 func NewSession(client *Client, opts ...SessionOption) (*Session, error) {
 	session := Session{
 		client:          client,
-		captchaProvider: defaultCaptchaProvider,
+		captchaProvider: captcha.DefaultCaptchaProvider(),
 	}
 
 	for _, opt := range opts {
@@ -57,7 +59,7 @@ func NewSession(client *Client, opts ...SessionOption) (*Session, error) {
 type Session struct {
 	client          *Client
 	baseURL         *url.URL
-	captchaProvider CaptchaProvider
+	captchaProvider captcha.CaptchaProvider
 }
 
 func (s *Session) Do(req *http.Request) (*http.Response, error) {

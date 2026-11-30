@@ -1,4 +1,4 @@
-package tci
+package captcha
 
 import (
 	"context"
@@ -9,8 +9,6 @@ import (
 	"path/filepath"
 	"strings"
 )
-
-type CaptchaProvider func(ctx context.Context, captcha []byte) (string, error)
 
 func YADCaptchaProvider(ctx context.Context, captcha []byte) (string, error) {
 	f, err := os.CreateTemp("", "captcha-*.png")

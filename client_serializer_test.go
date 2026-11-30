@@ -4,6 +4,8 @@ import (
 	"context"
 	"os"
 	"testing"
+
+	"github.com/thekhanj/tci/internal/captcha"
 )
 
 func TestClientSerializer(t *testing.T) {
@@ -19,7 +21,9 @@ func TestClientSerializer(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	session, err := NewSession(client, SessionWithCaptchaProvider(YADCaptchaProvider))
+	session, err := NewSession(client, SessionWithCaptchaProvider(
+		captcha.DefaultCaptchaProvider(),
+	))
 	if err != nil {
 		t.Fatal(err)
 	}

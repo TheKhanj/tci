@@ -4,6 +4,8 @@ import (
 	"context"
 	"os"
 	"testing"
+
+	"github.com/thekhanj/tci/internal/captcha"
 )
 
 func TestSessionLogin(t *testing.T) {
@@ -18,28 +20,28 @@ func TestSessionLogin(t *testing.T) {
 		name     string
 		username string
 		password string
-		captcha  CaptchaProvider
+		captcha  captcha.CaptchaProvider
 		wantAuth bool
 	}{
 		{
 			name:     "valid credentials",
 			username: username,
 			password: password,
-			captcha:  YADCaptchaProvider,
+			captcha:  captcha.DefaultCaptchaProvider(),
 			wantAuth: true,
 		},
 		{
 			name:     "wrong username",
 			username: username + "-invalid",
 			password: password,
-			captcha:  YADCaptchaProvider,
+			captcha:  captcha.DefaultCaptchaProvider(),
 			wantAuth: false,
 		},
 		{
 			name:     "wrong password",
 			username: username,
 			password: password + "-invalid",
-			captcha:  YADCaptchaProvider,
+			captcha:  captcha.DefaultCaptchaProvider(),
 			wantAuth: false,
 		},
 		{
