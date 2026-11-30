@@ -12,6 +12,7 @@ import (
 	"os/exec"
 
 	"github.com/thekhanj/tci"
+	exectuil "github.com/thekhanj/tci/internal/executil"
 )
 
 //go:embed html2json
@@ -46,7 +47,7 @@ func NewApi(opts ...ApiOption) (*Api, error) {
 		}
 	}
 
-	binary, cleanup, err := tci.TempExecutable(html2json)
+	binary, cleanup, err := exectuil.TempExecutable(html2json)
 	if err != nil {
 		return nil, err
 	}
