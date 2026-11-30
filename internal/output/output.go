@@ -1,4 +1,4 @@
-package tci
+package output
 
 import (
 	"encoding/json"

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/thekhanj/tci"
+	"github.com/thekhanj/tci/internal/output"
 )
 
 type Panel struct {
@@ -13,19 +13,19 @@ type Panel struct {
 	Account  Account  `json:"account"`
 }
 
-var _ tci.Tabular = (*Panel)(nil)
+var _ output.Tabular = (*Panel)(nil)
 
-func (Panel) Columns() tci.Columns {
-	return []tci.Column{
-		tci.NewColumn("number", tci.ColumnsDefault),
-		tci.NewColumn("status", tci.ColumnsDefault),
-		tci.NewColumn("ip", tci.ColumnsWide),
-		tci.NewColumn("days", tci.ColumnsDefault),
-		tci.NewColumn("traffic", tci.ColumnsDefault),
-		tci.NewColumn("expires", tci.ColumnsWide),
-		tci.NewColumn("phone_bill", tci.ColumnsDefault),
-		tci.NewColumn("phone_bill_url", tci.ColumnsWide),
-		tci.NewColumn("subscription", tci.ColumnsWide),
+func (Panel) Columns() output.Columns {
+	return []output.Column{
+		output.NewColumn("number", output.ColumnsDefault),
+		output.NewColumn("status", output.ColumnsDefault),
+		output.NewColumn("ip", output.ColumnsWide),
+		output.NewColumn("days", output.ColumnsDefault),
+		output.NewColumn("traffic", output.ColumnsDefault),
+		output.NewColumn("expires", output.ColumnsWide),
+		output.NewColumn("phone_bill", output.ColumnsDefault),
+		output.NewColumn("phone_bill_url", output.ColumnsWide),
+		output.NewColumn("subscription", output.ColumnsWide),
 	}
 }
 
@@ -48,19 +48,19 @@ func (p Panel) Values(fields []string) []string {
 		status = "online"
 	}
 
-	values := map[string]tci.Cell{
-		"number":         tci.NewCell(p.Account.Phone),
-		"status":         tci.NewCell(status),
-		"ip":             tci.NewCell(p.Account.Connection.IP),
-		"days":           tci.NewCell(days),
-		"traffic":        tci.NewCell(traffic),
-		"expires":        tci.NewCell(p.Internet.ExpiresAt),
-		"phone_bill":     tci.NewCell(strconv.FormatInt(p.Phone.Amount, 10)),
-		"phone_bill_url": tci.NewCell(p.Phone.PaymentURL),
-		"subscription":   tci.NewCell(p.Account.Subscription),
+	values := map[string]output.Cell{
+		"number":         output.NewCell(p.Account.Phone),
+		"status":         output.NewCell(status),
+		"ip":             output.NewCell(p.Account.Connection.IP),
+		"days":           output.NewCell(days),
+		"traffic":        output.NewCell(traffic),
+		"expires":        output.NewCell(p.Internet.ExpiresAt),
+		"phone_bill":     output.NewCell(strconv.FormatInt(p.Phone.Amount, 10)),
+		"phone_bill_url": output.NewCell(p.Phone.PaymentURL),
+		"subscription":   output.NewCell(p.Account.Subscription),
 	}
 
-	return tci.SelectCell(fields, values)
+	return output.SelectCell(fields, values)
 }
 
 type Phone struct {
