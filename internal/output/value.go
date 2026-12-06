@@ -1,6 +1,7 @@
 package output
 
 type FormatOptions struct {
+	Color         bool
 	HumanReadable bool
 }
 
