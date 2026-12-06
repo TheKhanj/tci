@@ -13,23 +13,23 @@ type Panel struct {
 	Account  Account  `json:"account"`
 }
 
-var _ output.Tabular = (*Panel)(nil)
+var _ output.TableRow = (*Panel)(nil)
 
 func (Panel) Headers() output.Headers {
 	return []output.Header{
-		output.NewHeader("number", output.ColumnSetDefault),
-		output.NewHeader("status", output.ColumnSetDefault),
-		output.NewHeader("ip", output.ColumnSetWide),
-		output.NewHeader("days", output.ColumnSetDefault),
-		output.NewHeader("traffic", output.ColumnSetDefault),
-		output.NewHeader("expires", output.ColumnSetWide),
-		output.NewHeader("phone_bill", output.ColumnSetDefault),
-		output.NewHeader("phone_bill_url", output.ColumnSetWide),
-		output.NewHeader("subscription", output.ColumnSetWide),
+		output.NewHeader("number", output.HeaderSetDefault),
+		output.NewHeader("status", output.HeaderSetDefault),
+		output.NewHeader("ip", output.HeaderSetWide),
+		output.NewHeader("days", output.HeaderSetDefault),
+		output.NewHeader("traffic", output.HeaderSetDefault),
+		output.NewHeader("expires", output.HeaderSetWide),
+		output.NewHeader("phone_bill", output.HeaderSetDefault),
+		output.NewHeader("phone_bill_url", output.HeaderSetWide),
+		output.NewHeader("subscription", output.HeaderSetWide),
 	}
 }
 
-func (p Panel) Values() map[string]output.Cell {
+func (p Panel) Values() map[string]output.Value {
 	usedDays := p.Internet.DaysTotal - p.Internet.DaysRemaining
 
 	daysPercent := 0
@@ -48,7 +48,7 @@ func (p Panel) Values() map[string]output.Cell {
 		status = "online"
 	}
 
-	return map[string]output.Cell{
+	return map[string]output.Value{
 		"number":         output.NewCell(p.Account.Phone),
 		"status":         output.NewCell(status),
 		"ip":             output.NewCell(p.Account.Connection.IP),

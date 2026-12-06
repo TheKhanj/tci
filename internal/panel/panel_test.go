@@ -59,7 +59,7 @@ func TestPanelOutput(t *testing.T) {
 	t.Run("default", func(t *testing.T) {
 		if err := output.Writer.WriteTSV(
 			os.Stdout,
-			p.Headers().Set(output.ColumnSetDefault),
+			p.Headers().Select(output.HeaderSetDefault),
 			output.Convert([]Panel{p}),
 		); err != nil {
 			t.Fatal(err)
@@ -69,7 +69,7 @@ func TestPanelOutput(t *testing.T) {
 	t.Run("wide", func(t *testing.T) {
 		if err := output.Writer.WriteTSV(
 			os.Stdout,
-			p.Headers().Set(output.ColumnSetWide),
+			p.Headers().Select(output.HeaderSetWide),
 			output.Convert([]Panel{p}),
 		); err != nil {
 			t.Fatal(err)

@@ -12,7 +12,7 @@ type OutputOptions struct {
 }
 
 func (o OutputOptions) Headers(
-	table []output.Tabular,
+	table []output.TableRow,
 ) []string {
 	if len(o.SelectedColumns) != 0 {
 		return o.SelectedColumns
@@ -24,12 +24,12 @@ func (o OutputOptions) Headers(
 
 	headers := table[0].Headers()
 
-	var set output.ColumnSet = output.ColumnSetDefault
+	var set output.HeaderSet = output.HeaderSetDefault
 	if o.Wide {
-		set = output.ColumnSetWide
+		set = output.HeaderSetWide
 	}
 
-	return headers.Set(set)
+	return headers.Select(set)
 }
 
 func OutputFlags(opts *OutputOptions) []cli.Flag {
