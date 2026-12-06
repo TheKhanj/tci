@@ -56,11 +56,14 @@ func TestPanelOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	rows := output.Convert([]Panel{p})
+	headers := p.Headers()
+
 	t.Run("default", func(t *testing.T) {
-		if err := output.Writer.WriteTSV(
+		if err := output.Writer.WriteTable(
 			os.Stdout,
-			p.Headers().Select(output.HeaderSetDefault),
-			output.Convert([]Panel{p}),
+			headers.Select(output.HeaderSetDefault),
+			rows,
 			output.WriteOptions{},
 		); err != nil {
 			t.Fatal(err)
@@ -68,10 +71,91 @@ func TestPanelOutput(t *testing.T) {
 	})
 
 	t.Run("wide", func(t *testing.T) {
+		if err := output.Writer.WriteTable(
+			os.Stdout,
+			headers.Select(output.HeaderSetWide),
+			rows,
+			output.WriteOptions{},
+		); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("color", func(t *testing.T) {
+		if err := output.Writer.WriteTable(
+			os.Stdout,
+			headers.Select(output.HeaderSetDefault),
+			rows,
+			output.WriteOptions{
+				FormatOptions: output.FormatOptions{
+					Color: true,
+				},
+			},
+		); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("human", func(t *testing.T) {
+		if err := output.Writer.WriteTable(
+			os.Stdout,
+			headers.Select(output.HeaderSetDefault),
+			rows,
+			output.WriteOptions{
+				FormatOptions: output.FormatOptions{
+					HumanReadable: true,
+				},
+			},
+		); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("color + human", func(t *testing.T) {
+		if err := output.Writer.WriteTable(
+			os.Stdout,
+			headers.Select(output.HeaderSetDefault),
+			rows,
+			output.WriteOptions{
+				FormatOptions: output.FormatOptions{
+					Color:         true,
+					HumanReadable: true,
+				},
+			},
+		); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("no headers", func(t *testing.T) {
+		if err := output.Writer.WriteTable(
+			os.Stdout,
+			headers.Select(output.HeaderSetDefault),
+			rows,
+			output.WriteOptions{
+				NoHeaders: true,
+			},
+		); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("csv", func(t *testing.T) {
+		if err := output.Writer.WriteCSV(
+			os.Stdout,
+			headers.Select(output.HeaderSetDefault),
+			rows,
+			output.WriteOptions{},
+		); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("tsv", func(t *testing.T) {
 		if err := output.Writer.WriteTSV(
 			os.Stdout,
-			p.Headers().Select(output.HeaderSetWide),
-			output.Convert([]Panel{p}),
+			headers.Select(output.HeaderSetDefault),
+			rows,
 			output.WriteOptions{},
 		); err != nil {
 			t.Fatal(err)
@@ -79,9 +163,13 @@ func TestPanelOutput(t *testing.T) {
 	})
 
 	t.Run("json", func(t *testing.T) {
-		if err := output.Writer.WriteJSON(
-			os.Stdout, output.Convert([]Panel{p}),
-		); err != nil {
+		if err := output.Writer.WriteJSON(os.Stdout, rows); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("jsonl", func(t *testing.T) {
+		if err := output.Writer.WriteJSONL(os.Stdout, rows); err != nil {
 			t.Fatal(err)
 		}
 	})
