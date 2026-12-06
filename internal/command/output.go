@@ -1,14 +1,27 @@
 package command
 
 import (
+	"fmt"
+
 	"github.com/thekhanj/tci/internal/output"
 	"github.com/urfave/cli/v3"
+)
+
+type Color string
+
+const (
+	ColorAuto Color = "auto"
+	ColorOn   Color = "on"
+	ColorOff  Color = "off"
 )
 
 type OutputOptions struct {
 	Wide            bool
 	SelectedColumns []string
-	Format          string
+	OutputFormat    string
+	Color           Color
+	NoHeader        bool
+	HumanReadable   bool
 }
 
 func (o OutputOptions) Headers(
@@ -42,15 +55,39 @@ func OutputFlags(opts *OutputOptions) []cli.Flag {
 		},
 		&cli.StringSliceFlag{
 			Name:        "columns",
-			Usage:       "Columns to display",
+			Usage:       "Select columns to display",
 			Destination: &opts.SelectedColumns,
 		},
 		&cli.StringFlag{
-			Name:        "output",
-			Aliases:     []string{"o"},
+			Name:        "format",
+			Aliases:     []string{"f"},
 			Usage:       "Output format (table, tsv, csv, json, jsonl)",
 			Value:       "table",
-			Destination: &opts.Format,
+			Destination: &opts.OutputFormat,
+		},
+		&cli.StringFlag{
+			Name:  "color",
+			Usage: "Colorize output (auto, on, off)",
+			Value: "auto",
+			Validator: func(c string) error {
+				switch Color(c) {
+				case ColorAuto, ColorOn, ColorOff:
+					return nil
+				default:
+					return fmt.Errorf("invalid color mode %d", c)
+				}
+			},
+		},
+		&cli.BoolFlag{
+			Name:        "no-header",
+			Usage:       "Omit column headers",
+			Destination: &opts.NoHeader,
+		},
+		&cli.BoolFlag{
+			Name:        "human-readable",
+			Aliases:     []string{"h"},
+			Usage:       "Format values for human readability",
+			Destination: &opts.HumanReadable,
 		},
 	}
 }

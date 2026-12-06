@@ -20,7 +20,7 @@ var Writer = writeNs{}
 
 func (writeNs) Write(
 	w io.Writer,
-	format Layout,
+	format OutputFormat,
 	headers []string,
 	rows []TableRow,
 	opts WriteOptions,
@@ -30,10 +30,10 @@ func (writeNs) Write(
 	}
 
 	switch {
-	case format == LayoutJSON:
+	case format == OutputFormatJSON:
 		return Writer.WriteJSON(w, rows)
 
-	case format == LayoutJSONL:
+	case format == OutputFormatJSONL:
 		return Writer.WriteJSONL(w, rows)
 
 	case format.IsTabular():
@@ -66,17 +66,17 @@ func (writeNs) WriteJSONL(
 
 func (writeNs) WriteTabular(
 	w io.Writer,
-	format Layout,
+	format OutputFormat,
 	names []string,
 	arr []TableRow,
 	opts WriteOptions,
 ) error {
 	switch format {
-	case LayoutTable:
+	case OutputFormatTable:
 		return Writer.WriteTable(w, names, arr, opts)
-	case LayoutCSV:
+	case OutputFormatCSV:
 		return Writer.WriteCSV(w, names, arr, opts)
-	case LayoutTSV:
+	case OutputFormatTSV:
 		return Writer.WriteTSV(w, names, arr, opts)
 	default:
 		return fmt.Errorf("unsupported tabular output format: %q", format)

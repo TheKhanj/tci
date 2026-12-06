@@ -1,18 +1,18 @@
 package output
 
-type Layout string
+type OutputFormat string
 
 const (
-	LayoutTable Layout = "table"
-	LayoutTSV   Layout = "tsv"
-	LayoutCSV   Layout = "csv"
-	LayoutJSON  Layout = "json"
-	LayoutJSONL Layout = "jsonl"
+	OutputFormatTable OutputFormat = "table"
+	OutputFormatTSV   OutputFormat = "tsv"
+	OutputFormatCSV   OutputFormat = "csv"
+	OutputFormatJSON  OutputFormat = "json"
+	OutputFormatJSONL OutputFormat = "jsonl"
 )
 
-func (f Layout) IsTabular() bool {
+func (f OutputFormat) IsTabular() bool {
 	switch f {
-	case LayoutTable, LayoutTSV, LayoutCSV:
+	case OutputFormatTable, OutputFormatTSV, OutputFormatCSV:
 		return true
 	default:
 		return false
