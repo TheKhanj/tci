@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/fatih/color"
 	"github.com/thekhanj/tci/internal/output"
 )
 
@@ -53,15 +54,15 @@ func (p Panel) Values() map[string]output.Value {
 		"status": output.FormattedCell(
 			status,
 			func(v string, opt output.FormatOptions) string {
-				if !opt.Color {
+				if color.NoColor {
 					return v
 				}
 
 				switch v {
 				case "online":
-					return "\033[32m" + v + "\033[0m"
+					return color.GreenString(v)
 				case "offline":
-					return "\033[31m" + v + "\033[0m"
+					return color.RedString(v)
 				default:
 					return v
 				}

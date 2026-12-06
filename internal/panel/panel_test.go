@@ -5,6 +5,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/fatih/color"
 	"github.com/thekhanj/tci/internal/output"
 )
 
@@ -82,14 +83,13 @@ func TestPanelOutput(t *testing.T) {
 	})
 
 	t.Run("color", func(t *testing.T) {
+		color.NoColor = false
 		if err := output.Writer.WriteTable(
 			os.Stdout,
 			headers.Select(output.HeaderSetDefault),
 			rows,
 			output.WriteOptions{
-				FormatOptions: output.FormatOptions{
-					Color: true,
-				},
+				FormatOptions: output.FormatOptions{},
 			},
 		); err != nil {
 			t.Fatal(err)
@@ -112,13 +112,14 @@ func TestPanelOutput(t *testing.T) {
 	})
 
 	t.Run("color + human", func(t *testing.T) {
+		color.NoColor = false
+
 		if err := output.Writer.WriteTable(
 			os.Stdout,
 			headers.Select(output.HeaderSetDefault),
 			rows,
 			output.WriteOptions{
 				FormatOptions: output.FormatOptions{
-					Color:         true,
 					HumanReadable: true,
 				},
 			},

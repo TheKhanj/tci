@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/fatih/color"
 	"github.com/thekhanj/tci/internal/output"
 	"github.com/urfave/cli/v3"
 	"golang.org/x/term"
@@ -59,9 +60,10 @@ func (o OutputOptions) Headers(
 }
 
 func (o OutputOptions) WriteOptions() output.WriteOptions {
+	color.NoColor = o.Color.IsEnabled()
+
 	return output.WriteOptions{
 		FormatOptions: output.FormatOptions{
-			Color:         o.Color.IsEnabled(),
 			HumanReadable: o.HumanReadable,
 		},
 		NoHeaders: o.NoHeader,
