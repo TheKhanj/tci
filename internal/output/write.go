@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"strings"
-	"text/tabwriter"
+
+	"github.com/olekukonko/tablewriter"
 )
 
 type writeNs struct{}
@@ -93,24 +93,21 @@ func (writeNs) WriteTable(
 		return nil
 	}
 
-	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	table := tablewriter.NewTable(w)
 
 	if !opts.NoHeaders {
-		fmt.Fprintln(tw, strings.Join(names, "\t"))
+		table.Header(names)
 	}
 
 	for _, item := range arr {
-		v := item.Values()
-
-		fmt.Fprintln(
-			tw,
-			strings.Join(
-				selectCells(v, names, opts.FormatOptions), "\t",
-			),
-		)
+		table.Append(selectCells(
+			item.Values(),
+			names,
+			opts.FormatOptions,
+		))
 	}
 
-	return tw.Flush()
+	return table.Render()
 }
 
 func (writeNs) WriteCSV(
