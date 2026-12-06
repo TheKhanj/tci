@@ -3,8 +3,8 @@ package output
 type OutputFormat string
 
 const (
-	OutputFormatTable OutputFormat = "table"
 	OutputFormatTSV   OutputFormat = "tsv"
+	OutputFormatTable OutputFormat = "table"
 	OutputFormatCSV   OutputFormat = "csv"
 	OutputFormatJSON  OutputFormat = "json"
 	OutputFormatJSONL OutputFormat = "jsonl"
