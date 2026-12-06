@@ -1,8 +1,9 @@
 package panel
 
 import (
+	"bytes"
 	"encoding/json"
-	"os"
+	"fmt"
 	"testing"
 
 	"github.com/thekhanj/tci/internal/output"
@@ -50,6 +51,21 @@ var testPanelStr = `
 }
 `
 
+type testFormat struct {
+	name    string
+	write   func(*bytes.Buffer, []string, output.WriteOptions) error
+	color   bool
+	human   bool
+	headers bool
+}
+
+type testCase struct {
+	name    string
+	format  testFormat
+	headers output.HeaderSet
+	opts    output.WriteOptions
+}
+
 func TestPanelOutput(t *testing.T) {
 	var p Panel
 	if err := json.Unmarshal([]byte(testPanelStr), &p); err != nil {
@@ -59,118 +75,128 @@ func TestPanelOutput(t *testing.T) {
 	rows := output.Convert([]Panel{p})
 	headers := p.Headers()
 
-	t.Run("default", func(t *testing.T) {
-		if err := output.Writer.WriteTable(
-			os.Stdout,
-			headers.Select(output.HeaderSetDefault),
-			rows,
-			output.WriteOptions{},
-		); err != nil {
-			t.Fatal(err)
-		}
-	})
+	formats := []testFormat{
+		{
+			name: "table",
+			write: func(w *bytes.Buffer, h []string, o output.WriteOptions) error {
+				return output.Writer.WriteTable(w, h, rows, o)
+			},
+			color:   true,
+			human:   true,
+			headers: true,
+		},
+		{
+			name: "csv",
+			write: func(w *bytes.Buffer, h []string, o output.WriteOptions) error {
+				return output.Writer.WriteCSV(w, h, rows, o)
+			},
+			color:   true,
+			human:   true,
+			headers: true,
+		},
+		{
+			name: "tsv",
+			write: func(w *bytes.Buffer, h []string, o output.WriteOptions) error {
+				return output.Writer.WriteTSV(w, h, rows, o)
+			},
+			color:   true,
+			human:   true,
+			headers: true,
+		},
+		{
+			name: "json",
+			write: func(w *bytes.Buffer, _ []string, _ output.WriteOptions) error {
+				return output.Writer.WriteJSON(w, rows)
+			},
+			color: true,
+		},
+		{
+			name: "jsonl",
+			write: func(w *bytes.Buffer, _ []string, _ output.WriteOptions) error {
+				return output.Writer.WriteJSONL(w, rows)
+			},
+			color: true,
+		},
+	}
 
-	t.Run("wide", func(t *testing.T) {
-		if err := output.Writer.WriteTable(
-			os.Stdout,
-			headers.Select(output.HeaderSetWide),
-			rows,
-			output.WriteOptions{},
-		); err != nil {
-			t.Fatal(err)
-		}
-	})
+	var tests []testCase
 
-	t.Run("color", func(t *testing.T) {
-		if err := output.Writer.WriteTable(
-			os.Stdout,
-			headers.Select(output.HeaderSetDefault),
-			rows,
-			output.WriteOptions{
+	add := func(format testFormat, headerSet output.HeaderSet, noHeaders, color, human bool) {
+		headerName := "headers"
+		if noHeaders {
+			headerName = "no-headers"
+		}
+
+		colorName := "no-color"
+		if color {
+			colorName = "color"
+		}
+
+		humanName := "raw"
+		if human {
+			humanName = "human"
+		}
+
+		headerSetName := "default"
+		if headerSet == output.HeaderSetWide {
+			headerSetName = "wide"
+		}
+		tests = append(tests, testCase{
+			name: fmt.Sprintf(
+				"%s/%s/%s/%s/%s",
+				format.name, headerSetName, headerName,
+				colorName, humanName,
+			),
+			format:  format,
+			headers: headerSet,
+			opts: output.WriteOptions{
+				NoHeaders: noHeaders,
 				FormatOptions: output.FormatOptions{
-					Color: true,
+					Color:         color,
+					HumanReadable: human,
 				},
 			},
-		); err != nil {
-			t.Fatal(err)
-		}
-	})
+		})
+	}
 
-	t.Run("human", func(t *testing.T) {
-		if err := output.Writer.WriteTable(
-			os.Stdout,
-			headers.Select(output.HeaderSetDefault),
-			rows,
-			output.WriteOptions{
-				FormatOptions: output.FormatOptions{
-					HumanReadable: true,
-				},
-			},
-		); err != nil {
-			t.Fatal(err)
-		}
-	})
+	for _, format := range formats {
+		for _, header := range []output.HeaderSet{
+			output.HeaderSetDefault,
+			output.HeaderSetWide,
+		} {
+			for _, color := range []bool{false, true} {
+				for _, human := range []bool{false, true} {
+					for _, noHeaders := range []bool{false, true} {
+						if noHeaders && !format.headers {
+							continue
+						}
+						if human && !format.human {
+							continue
+						}
+						if color && !format.color {
+							continue
+						}
 
-	t.Run("color + human", func(t *testing.T) {
-		if err := output.Writer.WriteTable(
-			os.Stdout,
-			headers.Select(output.HeaderSetDefault),
-			rows,
-			output.WriteOptions{
-				FormatOptions: output.FormatOptions{
-					Color:         true,
-					HumanReadable: true,
-				},
-			},
-		); err != nil {
-			t.Fatal(err)
+						add(format, header, noHeaders, color, human)
+					}
+				}
+			}
 		}
-	})
+	}
 
-	t.Run("no headers", func(t *testing.T) {
-		if err := output.Writer.WriteTable(
-			os.Stdout,
-			headers.Select(output.HeaderSetDefault),
-			rows,
-			output.WriteOptions{
-				NoHeaders: true,
-			},
-		); err != nil {
-			t.Fatal(err)
-		}
-	})
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var buf bytes.Buffer
 
-	t.Run("csv", func(t *testing.T) {
-		if err := output.Writer.WriteCSV(
-			os.Stdout,
-			headers.Select(output.HeaderSetDefault),
-			rows,
-			output.WriteOptions{},
-		); err != nil {
-			t.Fatal(err)
-		}
-	})
+			if err := tt.format.write(
+				&buf,
+				headers.Select(tt.headers),
+				tt.opts,
+			); err != nil {
+				t.Fatal(err)
+			}
 
-	t.Run("tsv", func(t *testing.T) {
-		if err := output.Writer.WriteTSV(
-			os.Stdout,
-			headers.Select(output.HeaderSetDefault),
-			rows,
-			output.WriteOptions{},
-		); err != nil {
-			t.Fatal(err)
-		}
-	})
-
-	t.Run("json", func(t *testing.T) {
-		if err := output.Writer.WriteJSON(os.Stdout, rows); err != nil {
-			t.Fatal(err)
-		}
-	})
-
-	t.Run("jsonl", func(t *testing.T) {
-		if err := output.Writer.WriteJSONL(os.Stdout, rows); err != nil {
-			t.Fatal(err)
-		}
-	})
+			fmt.Print(buf.String())
+		})
+	}
 }
