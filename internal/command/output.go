@@ -23,10 +23,8 @@ func (c Color) IsEnabled() bool {
 		return true
 	case ColorOff:
 		return false
-	case ColorAuto:
-		return term.IsTerminal(int(os.Stdout.Fd()))
 	default:
-		panic("unreachable")
+		return term.IsTerminal(int(os.Stdout.Fd()))
 	}
 }
 

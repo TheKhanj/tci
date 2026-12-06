@@ -49,8 +49,24 @@ func (p Panel) Values() map[string]output.Value {
 	}
 
 	return map[string]output.Value{
-		"number":         output.Cell(p.Account.Phone),
-		"status":         output.Cell(status),
+		"number": output.Cell(p.Account.Phone),
+		"status": output.FormattedCell(
+			status,
+			func(v string, opt output.FormatOptions) string {
+				if !opt.Color {
+					return v
+				}
+
+				switch v {
+				case "online":
+					return "\033[32m" + v + "\033[0m"
+				case "offline":
+					return "\033[31m" + v + "\033[0m"
+				default:
+					return v
+				}
+			},
+		),
 		"ip":             output.Cell(p.Account.Connection.IP),
 		"days":           output.Cell(days),
 		"traffic":        output.Cell(traffic),
