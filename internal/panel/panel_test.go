@@ -61,6 +61,7 @@ func TestPanelOutput(t *testing.T) {
 			os.Stdout,
 			p.Headers().Select(output.HeaderSetDefault),
 			output.Convert([]Panel{p}),
+			output.WriteOptions{},
 		); err != nil {
 			t.Fatal(err)
 		}
@@ -71,6 +72,7 @@ func TestPanelOutput(t *testing.T) {
 			os.Stdout,
 			p.Headers().Select(output.HeaderSetWide),
 			output.Convert([]Panel{p}),
+			output.WriteOptions{},
 		); err != nil {
 			t.Fatal(err)
 		}

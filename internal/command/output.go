@@ -2,9 +2,11 @@ package command
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/thekhanj/tci/internal/output"
 	"github.com/urfave/cli/v3"
+	"golang.org/x/term"
 )
 
 type Color string
@@ -14,6 +16,19 @@ const (
 	ColorOn   Color = "on"
 	ColorOff  Color = "off"
 )
+
+func (c Color) IsEnabled() bool {
+	switch c {
+	case ColorOn:
+		return true
+	case ColorOff:
+		return false
+	case ColorAuto:
+		return term.IsTerminal(int(os.Stdout.Fd()))
+	default:
+		panic("unreachable")
+	}
+}
 
 type OutputOptions struct {
 	Wide            bool
@@ -45,6 +60,16 @@ func (o OutputOptions) Headers(
 	return headers.Select(set)
 }
 
+func (o OutputOptions) WriteOptions() output.WriteOptions {
+	return output.WriteOptions{
+		FormatOptions: output.FormatOptions{
+			Color:         o.Color.IsEnabled(),
+			HumanReadable: o.HumanReadable,
+		},
+		NoHeaders: o.NoHeader,
+	}
+}
+
 func OutputFlags(opts *OutputOptions) []cli.Flag {
 	return []cli.Flag{
 		&cli.BoolFlag{
@@ -74,7 +99,7 @@ func OutputFlags(opts *OutputOptions) []cli.Flag {
 				case ColorAuto, ColorOn, ColorOff:
 					return nil
 				default:
-					return fmt.Errorf("invalid color mode %d", c)
+					return fmt.Errorf("invalid color mode `%s`", string(c))
 				}
 			},
 		},

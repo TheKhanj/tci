@@ -31,6 +31,7 @@ func status(
 		output.OutputFormat(outputOpts.OutputFormat),
 		outputOpts.Headers(table),
 		table,
+		outputOpts.WriteOptions(),
 	)
 }
 

@@ -5,6 +5,7 @@ go 1.27.4
 require (
 	github.com/go-viper/mapstructure/v2 v2.5.0
 	github.com/urfave/cli/v3 v3.14.0
+	golang.org/x/term v0.48.0
 )
 
 require (
@@ -18,6 +19,7 @@ require (
 	github.com/sosodev/duration v1.4.0 // indirect
 	github.com/spf13/cobra v1.10.2 // indirect
 	github.com/spf13/pflag v1.0.10 // indirect
+	golang.org/x/sys v0.50.0 // indirect
 )
 
 tool github.com/atombender/go-jsonschema
