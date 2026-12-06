@@ -51,15 +51,3 @@ func LazyFormattedCell(
 ) Value {
 	return Value{Lazy: fn, Formatter: formatter}
 }
-
-func SelectCells(
-	values map[string]Value, names []string,
-) []string {
-	row := make([]string, 0, len(names))
-
-	for _, field := range names {
-		row = append(row, values[field].String())
-	}
-
-	return row
-}

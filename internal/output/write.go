@@ -11,6 +11,11 @@ import (
 
 type writeNs struct{}
 
+type WriteOptions struct {
+	FormatOptions
+	NoHeaders bool
+}
+
 var Writer = writeNs{}
 
 func (writeNs) Write(
@@ -18,6 +23,7 @@ func (writeNs) Write(
 	format Layout,
 	headers []string,
 	rows []TableRow,
+	opts WriteOptions,
 ) error {
 	if len(rows) == 0 {
 		return nil
@@ -31,7 +37,7 @@ func (writeNs) Write(
 		return Writer.WriteJSONL(w, rows)
 
 	case format.IsTabular():
-		return Writer.WriteTabular(w, format, headers, rows)
+		return Writer.WriteTabular(w, format, headers, rows, opts)
 
 	default:
 		return fmt.Errorf("unsupported output format: %q", format)
@@ -63,14 +69,15 @@ func (writeNs) WriteTabular(
 	format Layout,
 	names []string,
 	arr []TableRow,
+	opts WriteOptions,
 ) error {
 	switch format {
 	case LayoutTable:
-		return Writer.WriteTable(w, names, arr)
+		return Writer.WriteTable(w, names, arr, opts)
 	case LayoutCSV:
-		return Writer.WriteCSV(w, names, arr)
+		return Writer.WriteCSV(w, names, arr, opts)
 	case LayoutTSV:
-		return Writer.WriteTSV(w, names, arr)
+		return Writer.WriteTSV(w, names, arr, opts)
 	default:
 		return fmt.Errorf("unsupported tabular output format: %q", format)
 	}
@@ -80,6 +87,7 @@ func (writeNs) WriteTable(
 	w io.Writer,
 	names []string,
 	arr []TableRow,
+	opts WriteOptions,
 ) error {
 	if len(arr) == 0 {
 		return nil
@@ -87,11 +95,19 @@ func (writeNs) WriteTable(
 
 	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
 
-	fmt.Fprintln(tw, strings.Join(names, "\t"))
+	if !opts.NoHeaders {
+		fmt.Fprintln(tw, strings.Join(names, "\t"))
+	}
+
 	for _, item := range arr {
 		v := item.Values()
 
-		fmt.Fprintln(tw, strings.Join(SelectCells(v, names), "\t"))
+		fmt.Fprintln(
+			tw,
+			strings.Join(
+				selectCells(v, names, opts.FormatOptions), "\t",
+			),
+		)
 	}
 
 	return tw.Flush()
@@ -101,17 +117,22 @@ func (writeNs) WriteCSV(
 	w io.Writer,
 	names []string,
 	arr []TableRow,
+	opts WriteOptions,
 ) error {
 	cw := csv.NewWriter(w)
 
-	if err := cw.Write(names); err != nil {
-		return err
+	if !opts.NoHeaders {
+		if err := cw.Write(names); err != nil {
+			return err
+		}
 	}
 
 	for _, item := range arr {
 		v := item.Values()
 
-		if err := cw.Write(SelectCells(v, names)); err != nil {
+		if err := cw.Write(
+			selectCells(v, names, opts.FormatOptions),
+		); err != nil {
 			return err
 		}
 	}
@@ -124,22 +145,39 @@ func (writeNs) WriteTSV(
 	w io.Writer,
 	names []string,
 	arr []TableRow,
+	opts WriteOptions,
 ) error {
 	cw := csv.NewWriter(w)
 	cw.Comma = '\t'
 
-	if err := cw.Write(names); err != nil {
-		return err
+	if !opts.NoHeaders {
+		if err := cw.Write(names); err != nil {
+			return err
+		}
 	}
 
 	for _, item := range arr {
 		v := item.Values()
 
-		if err := cw.Write(SelectCells(v, names)); err != nil {
+		if err := cw.Write(
+			selectCells(v, names, opts.FormatOptions),
+		); err != nil {
 			return err
 		}
 	}
 
 	cw.Flush()
 	return cw.Error()
+}
+
+func selectCells(
+	values map[string]Value, names []string, opt FormatOptions,
+) []string {
+	row := make([]string, 0, len(names))
+
+	for _, field := range names {
+		row = append(row, values[field].Format(opt))
+	}
+
+	return row
 }
