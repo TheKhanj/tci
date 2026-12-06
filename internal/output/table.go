@@ -5,6 +5,7 @@ type HeaderSet int
 const (
 	HeaderSetDefault HeaderSet = iota
 	HeaderSetWide
+	HeaderSetAll
 )
 
 type Header struct {

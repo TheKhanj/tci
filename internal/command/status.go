@@ -28,7 +28,7 @@ func status(
 	table := output.Convert(panels)
 	return output.Writer.Write(
 		os.Stdout,
-		output.OutputFormat(outputOpts.Format),
+		output.Layout(outputOpts.Format),
 		outputOpts.Headers(table),
 		table,
 	)

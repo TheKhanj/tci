@@ -49,15 +49,15 @@ func (p Panel) Values() map[string]output.Value {
 	}
 
 	return map[string]output.Value{
-		"number":         output.NewCell(p.Account.Phone),
-		"status":         output.NewCell(status),
-		"ip":             output.NewCell(p.Account.Connection.IP),
-		"days":           output.NewCell(days),
-		"traffic":        output.NewCell(traffic),
-		"expires":        output.NewCell(p.Internet.ExpiresAt),
-		"phone_bill":     output.NewCell(strconv.FormatInt(p.Phone.Amount, 10)),
-		"phone_bill_url": output.NewCell(p.Phone.PaymentURL),
-		"subscription":   output.NewCell(p.Account.Subscription),
+		"number":         output.Cell(p.Account.Phone),
+		"status":         output.Cell(status),
+		"ip":             output.Cell(p.Account.Connection.IP),
+		"days":           output.Cell(days),
+		"traffic":        output.Cell(traffic),
+		"expires":        output.Cell(p.Internet.ExpiresAt),
+		"phone_bill":     output.Cell(strconv.FormatInt(p.Phone.Amount, 10)),
+		"phone_bill_url": output.Cell(p.Phone.PaymentURL),
+		"subscription":   output.Cell(p.Account.Subscription),
 	}
 }
 
