@@ -12,92 +12,100 @@ import (
 type ColumnSet int
 
 const (
-	ColumnsDefault ColumnSet = iota
-	ColumnsWide
+	ColumnSetDefault ColumnSet = iota
+	ColumnSetWide
 )
 
-type Column struct {
-	Header string
-	Set    ColumnSet
+type Header struct {
+	Name string
+	Set  ColumnSet
 }
 
-type Columns []Column
+func NewHeader(name string, set ColumnSet) Header {
+	return Header{name, set}
+}
 
-type HeadersFn = func(set ColumnSet) []string
+type Headers []Header
 
-func (cs Columns) Headers(set ColumnSet) []string {
+func (cs Headers) Set(set ColumnSet) []string {
 	ret := make([]string, 0)
 	for _, c := range cs {
 		if c.Set <= set {
-			ret = append(ret, c.Header)
+			ret = append(ret, c.Name)
 		}
 	}
 	return ret
 }
 
-func NewColumn(name string, set ColumnSet) Column {
-	return Column{name, set}
-}
-
 type OutputFormat string
 
 const (
-	OutputTable OutputFormat = "table"
-	OutputTsv   OutputFormat = "tsv"
-	OutputCsv   OutputFormat = "csv"
-	OutputJson  OutputFormat = "json"
-	OutputJsonL OutputFormat = "jsonl"
+	OutputFormatTable OutputFormat = "table"
+	OutputFormatTSV   OutputFormat = "tsv"
+	OutputFormatCSV   OutputFormat = "csv"
+	OutputFormatJSON  OutputFormat = "json"
+	OutputFormatJSONL OutputFormat = "jsonl"
 )
 
 func (f OutputFormat) IsTabular() bool {
 	switch f {
-	case OutputTable, OutputTsv, OutputCsv:
+	case OutputFormatTable, OutputFormatTSV, OutputFormatCSV:
 		return true
+	default:
+		return false
 	}
-
-	return false
 }
 
 type Tabular interface {
-	Columns() Columns
-	Values(names []string) []string
+	Headers() Headers
+	Values() map[string]Cell
 }
 
-func TableWrite[T Tabular](
+func Convert[T Tabular](items []T) []Tabular {
+	ret := make([]Tabular, 0, len(items))
+	for _, item := range items {
+		ret = append(ret, item)
+	}
+	return ret
+}
+
+type writeNs struct{}
+
+var Writer = writeNs{}
+
+func (writeNs) Write(
 	w io.Writer,
 	format OutputFormat,
-	headers func(headersFn HeadersFn) []string,
-	rows []T,
+	headers []string,
+	rows []Tabular,
 ) error {
-	switch {
-	case format == OutputJson:
-		return TableWriteJson(w, rows)
+	if len(rows) == 0 {
+		return nil
+	}
 
-	case format == OutputJsonL:
-		return TableWriteJsonL(w, rows)
+	switch {
+	case format == OutputFormatJSON:
+		return Writer.WriteJSON(w, rows)
+
+	case format == OutputFormatJSONL:
+		return Writer.WriteJSONL(w, rows)
 
 	case format.IsTabular():
-		var columns Columns
-		if len(rows) > 0 {
-			columns = rows[0].Columns()
-		}
-
-		h := headers(columns.Headers)
-		return TableWriteTabular(w, format, h, rows)
+		return Writer.WriteTabular(w, format, headers, rows)
 
 	default:
 		return fmt.Errorf("unsupported output format: %q", format)
 	}
 }
 
-func TableWriteJson[T Tabular](
-	w io.Writer, arr []T,
+func (writeNs) WriteJSON(
+	w io.Writer, arr []Tabular,
 ) error {
 	return json.NewEncoder(w).Encode(arr)
 }
 
-func TableWriteJsonL[T Tabular](
-	w io.Writer, arr []T,
+func (writeNs) WriteJSONL(
+	w io.Writer, arr []Tabular,
 ) error {
 	enc := json.NewEncoder(w)
 
@@ -110,28 +118,28 @@ func TableWriteJsonL[T Tabular](
 	return nil
 }
 
-func TableWriteTabular[T Tabular](
+func (writeNs) WriteTabular(
 	w io.Writer,
 	format OutputFormat,
 	names []string,
-	arr []T,
+	arr []Tabular,
 ) error {
 	switch format {
-	case OutputTable:
-		return TableWriteTable(w, names, arr)
-	case OutputCsv:
-		return TableWriteCsv(w, names, arr)
-	case OutputTsv:
-		return TableWriteTsv(w, names, arr)
+	case OutputFormatTable:
+		return Writer.WriteTable(w, names, arr)
+	case OutputFormatCSV:
+		return Writer.WriteCSV(w, names, arr)
+	case OutputFormatTSV:
+		return Writer.WriteTSV(w, names, arr)
 	default:
 		return fmt.Errorf("unsupported tabular output format: %q", format)
 	}
 }
 
-func TableWriteTable[T Tabular](
+func (writeNs) WriteTable(
 	w io.Writer,
 	names []string,
-	arr []T,
+	arr []Tabular,
 ) error {
 	if len(arr) == 0 {
 		return nil
@@ -141,16 +149,18 @@ func TableWriteTable[T Tabular](
 
 	fmt.Fprintln(tw, strings.Join(names, "\t"))
 	for _, item := range arr {
-		fmt.Fprintln(tw, strings.Join(item.Values(names), "\t"))
+		v := item.Values()
+
+		fmt.Fprintln(tw, strings.Join(SelectCells(v, names), "\t"))
 	}
 
 	return tw.Flush()
 }
 
-func TableWriteCsv[T Tabular](
+func (writeNs) WriteCSV(
 	w io.Writer,
 	names []string,
-	arr []T,
+	arr []Tabular,
 ) error {
 	cw := csv.NewWriter(w)
 
@@ -159,7 +169,9 @@ func TableWriteCsv[T Tabular](
 	}
 
 	for _, item := range arr {
-		if err := cw.Write(item.Values(names)); err != nil {
+		v := item.Values()
+
+		if err := cw.Write(SelectCells(v, names)); err != nil {
 			return err
 		}
 	}
@@ -168,10 +180,10 @@ func TableWriteCsv[T Tabular](
 	return cw.Error()
 }
 
-func TableWriteTsv[T Tabular](
+func (writeNs) WriteTSV(
 	w io.Writer,
 	names []string,
-	arr []T,
+	arr []Tabular,
 ) error {
 	cw := csv.NewWriter(w)
 	cw.Comma = '\t'
@@ -181,7 +193,9 @@ func TableWriteTsv[T Tabular](
 	}
 
 	for _, item := range arr {
-		if err := cw.Write(item.Values(names)); err != nil {
+		v := item.Values()
+
+		if err := cw.Write(SelectCells(v, names)); err != nil {
 			return err
 		}
 	}
@@ -210,10 +224,12 @@ func NewLazyCell(fn func() string) Cell {
 	return Cell{Lazy: fn}
 }
 
-func SelectCell(fields []string, values map[string]Cell) []string {
-	row := make([]string, 0, len(fields))
+func SelectCells(
+	values map[string]Cell, names []string,
+) []string {
+	row := make([]string, 0, len(names))
 
-	for _, field := range fields {
+	for _, field := range names {
 		row = append(row, values[field].String())
 	}
 

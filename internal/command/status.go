@@ -25,11 +25,12 @@ func status(
 		return err
 	}
 
-	return output.TableWrite(
+	table := output.Convert(panels)
+	return output.Writer.Write(
 		os.Stdout,
 		output.OutputFormat(outputOpts.Format),
-		outputOpts.Headers,
-		panels,
+		outputOpts.Headers(table),
+		table,
 	)
 }
 

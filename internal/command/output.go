@@ -11,15 +11,25 @@ type OutputOptions struct {
 	Format          string
 }
 
-func (o OutputOptions) Headers(headersFn output.HeadersFn) []string {
+func (o OutputOptions) Headers(
+	table []output.Tabular,
+) []string {
 	if len(o.SelectedColumns) != 0 {
 		return o.SelectedColumns
 	}
-	if o.Wide {
-		return headersFn(output.ColumnsWide)
+
+	if len(table) == 0 {
+		return []string{}
 	}
 
-	return headersFn(output.ColumnsDefault)
+	headers := table[0].Headers()
+
+	var set output.ColumnSet = output.ColumnSetDefault
+	if o.Wide {
+		set = output.ColumnSetWide
+	}
+
+	return headers.Set(set)
 }
 
 func OutputFlags(opts *OutputOptions) []cli.Flag {

@@ -57,27 +57,29 @@ func TestPanelOutput(t *testing.T) {
 	}
 
 	t.Run("default", func(t *testing.T) {
-		if err := output.TableWriteTsv(
+		if err := output.Writer.WriteTSV(
 			os.Stdout,
-			p.Columns().Headers(output.ColumnsDefault),
-			[]Panel{p},
+			p.Headers().Set(output.ColumnSetDefault),
+			output.Convert([]Panel{p}),
 		); err != nil {
 			t.Fatal(err)
 		}
 	})
 
 	t.Run("wide", func(t *testing.T) {
-		if err := output.TableWriteTsv(
+		if err := output.Writer.WriteTSV(
 			os.Stdout,
-			p.Columns().Headers(output.ColumnsWide),
-			[]Panel{p},
+			p.Headers().Set(output.ColumnSetWide),
+			output.Convert([]Panel{p}),
 		); err != nil {
 			t.Fatal(err)
 		}
 	})
 
 	t.Run("json", func(t *testing.T) {
-		if err := output.TableWriteJson(os.Stdout, []Panel{p}); err != nil {
+		if err := output.Writer.WriteJSON(
+			os.Stdout, output.Convert([]Panel{p}),
+		); err != nil {
 			t.Fatal(err)
 		}
 	})
