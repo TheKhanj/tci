@@ -7,6 +7,7 @@ import (
 	"io"
 
 	"github.com/olekukonko/tablewriter"
+	"github.com/olekukonko/tablewriter/tw"
 )
 
 type writeNs struct{}
@@ -89,11 +90,27 @@ func (writeNs) WriteTable(
 	arr []TableRow,
 	opts WriteOptions,
 ) error {
-	if len(arr) == 0 {
-		return nil
-	}
-
-	table := tablewriter.NewTable(w)
+	table := tablewriter.NewTable(
+		w,
+		tablewriter.WithRendition(tw.Rendition{
+			Borders: tw.BorderNone,
+			Symbols: tw.NewSymbols(tw.StyleNone),
+			Settings: tw.Settings{
+				Lines: tw.Lines{
+					ShowHeaderLine: tw.Fail,
+				},
+			},
+		}),
+		tablewriter.WithConfig(tablewriter.Config{
+			Row: tw.CellConfig{
+				Alignment: tw.CellAlignment{Global: tw.AlignLeft},
+			},
+			Header: tw.CellConfig{
+				Alignment: tw.CellAlignment{Global: tw.AlignLeft},
+			},
+		}),
+		tablewriter.WithHeaderAutoFormat(tw.Fail),
+	)
 
 	if !opts.NoHeaders {
 		table.Header(names)
@@ -116,26 +133,7 @@ func (writeNs) WriteCSV(
 	arr []TableRow,
 	opts WriteOptions,
 ) error {
-	cw := csv.NewWriter(w)
-
-	if !opts.NoHeaders {
-		if err := cw.Write(names); err != nil {
-			return err
-		}
-	}
-
-	for _, item := range arr {
-		v := item.Values()
-
-		if err := cw.Write(
-			selectCells(v, names, opts.FormatOptions),
-		); err != nil {
-			return err
-		}
-	}
-
-	cw.Flush()
-	return cw.Error()
+	return writeDelimited(w, names, arr, opts, ',')
 }
 
 func (writeNs) WriteTSV(
@@ -144,8 +142,19 @@ func (writeNs) WriteTSV(
 	arr []TableRow,
 	opts WriteOptions,
 ) error {
+	opts.FormatOptions.Color = false
+	return writeDelimited(w, names, arr, opts, '\t')
+}
+
+func writeDelimited(
+	w io.Writer,
+	names []string,
+	arr []TableRow,
+	opts WriteOptions,
+	delimiter rune,
+) error {
 	cw := csv.NewWriter(w)
-	cw.Comma = '\t'
+	cw.Comma = delimiter
 
 	if !opts.NoHeaders {
 		if err := cw.Write(names); err != nil {
@@ -153,11 +162,10 @@ func (writeNs) WriteTSV(
 		}
 	}
 
+	opts.FormatOptions.Color = false
 	for _, item := range arr {
-		v := item.Values()
-
 		if err := cw.Write(
-			selectCells(v, names, opts.FormatOptions),
+			selectCells(item.Values(), names, opts.FormatOptions),
 		); err != nil {
 			return err
 		}
