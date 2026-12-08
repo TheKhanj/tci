@@ -72,7 +72,7 @@ func TestPanelOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	rows := output.Convert([]Panel{p})
+	rows := output.Convert([]Panel{p, p, p})
 	headers := p.Headers()
 
 	formats := []testFormat{

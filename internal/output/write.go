@@ -6,8 +6,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/olekukonko/tablewriter"
-	"github.com/olekukonko/tablewriter/tw"
+	"github.com/aquasecurity/table"
 )
 
 type writeNs struct{}
@@ -90,41 +89,35 @@ func (writeNs) WriteTable(
 	arr []TableRow,
 	opts WriteOptions,
 ) error {
-	table := tablewriter.NewTable(
-		w,
-		tablewriter.WithRendition(tw.Rendition{
-			Borders: tw.BorderNone,
-			Symbols: tw.NewSymbols(tw.StyleNone),
-			Settings: tw.Settings{
-				Lines: tw.Lines{
-					ShowHeaderLine: tw.Fail,
-				},
-			},
-		}),
-		tablewriter.WithConfig(tablewriter.Config{
-			Row: tw.CellConfig{
-				Alignment: tw.CellAlignment{Global: tw.AlignLeft},
-			},
-			Header: tw.CellConfig{
-				Alignment: tw.CellAlignment{Global: tw.AlignLeft},
-			},
-		}),
-		tablewriter.WithHeaderAutoFormat(tw.Fail),
-	)
+	t := table.New(w)
+
+	t.SetBorders(false)
+	t.SetRowLines(false)
+	t.SetDividers(table.NoDividers)
+	t.SetPadding(1)
+	t.SetHeaderLine(false)
+	alignments := make([]table.Alignment, len(names))
+	for i := range alignments {
+		alignments[i] = table.AlignLeft
+	}
+
+	t.SetAlignment(alignments...)
+	t.SetHeaderAlignment(alignments...)
 
 	if !opts.NoHeaders {
-		table.Header(names)
+		t.SetHeaders(names...)
 	}
 
 	for _, item := range arr {
-		table.Append(selectCells(
+		t.AddRow(selectCells(
 			item.Values(),
 			names,
 			opts.FormatOptions,
-		))
+		)...)
 	}
 
-	return table.Render()
+	t.Render()
+	return nil
 }
 
 func (writeNs) WriteCSV(
